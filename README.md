@@ -6,7 +6,7 @@ Layer Up tells you what to wear for a winter run or walk. Enter the air temperat
 
 ## Current conditions
 
-Tap Use my location and Layer Up asks the browser for your position, then pulls the current temperature, wind, weather code, day or night and cloud cover from the free, keyless Open-Meteo API. The weather code maps to the precipitation choices (drizzle and showers to light rain, freezing drizzle and freezing rain to sleet, snow and snow showers to snow, heavier rain and thunderstorms to rain), and cloud cover of 50 percent or more counts as cloudy. Once you have allowed location, the app refreshes on open. If location is denied, offline or the service is unreachable, it says so and every field stays editable by hand. Your position is sent only to Open-Meteo, rounded to two decimals, and is never stored.
+Tap Use my location and Layer Up asks the browser for your position, then pulls the current temperature, wind, weather code, day or night and cloud cover from the free, keyless Open-Meteo API. The weather code maps to the precipitation choices (drizzle and showers to light rain, freezing drizzle and freezing rain to sleet, snow and snow showers to snow, heavier rain and thunderstorms to rain), and cloud cover of 50 percent or more counts as cloudy. If location is not available, type a US ZIP code instead: Zippopotam.us turns it into coordinates and the ZIP is remembered. On open, the app refreshes from your location when you have already allowed it, or else from your saved ZIP. When location is denied, the app tells you whether the browser has blocked the site (Chrome then stops asking, and every AppADay app shares one site) or the device has turned location off for the browser, and how to fix either one. Every field stays editable by hand. Your position is sent only to Open-Meteo, rounded to two decimals, and is never stored.
 
 ## Wind chill
 
@@ -79,4 +79,4 @@ They cover the NWS chart values, the wind chill limits, every safety band edge, 
 
 ## Stack
 
-One index.html with inline CSS and vanilla JavaScript, Google Fonts (Bricolage Grotesque and Figtree), no build step and no dependencies beyond the keyless Open-Meteo weather API.
+One index.html with inline CSS and vanilla JavaScript, Google Fonts (Bricolage Grotesque and Figtree), no build step and no dependencies beyond the keyless Open-Meteo weather API and Zippopotam.us ZIP lookup.

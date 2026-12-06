@@ -61,6 +61,11 @@ main{flex:1;padding:1rem 0 2rem}
 .locate{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;min-height:48px;margin-bottom:.5rem;padding:0 1rem;border-radius:12px;border:1px solid var(--accent);background:rgba(209,77,114,.14);font-weight:700}
 .locate:hover{background:rgba(209,77,114,.24)}
 .locate:disabled{opacity:.6;cursor:wait}
+.zip-row{display:flex;gap:.5rem;align-items:center;margin-bottom:.5rem}
+.zip-row label{font-size:.85rem;color:var(--muted);flex:none}
+.zip-row input{flex:1 1 6em;min-width:0;width:6em;min-height:44px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:.4rem .6rem;font-size:1rem}
+.zip-row input:focus{border-color:var(--accent);outline:0}
+.zip-row .btn{flex:none}
 .loc-status{margin:0 0 .85rem;font-size:.85rem;color:var(--muted)}
 .loc-status:empty{display:none}
 .loc-status.bad{color:#ff9aa8}
@@ -166,6 +171,11 @@ footer a{min-height:44px;display:inline-flex;align-items:center}
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
           <span id="locateLabel">Use my location</span>
         </button>
+        <form class="zip-row" id="zipForm" novalidate>
+          <label for="zipIn">or US ZIP</label>
+          <input id="zipIn" size="5" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="67202">
+          <button class="btn" type="submit" id="zipGo">Get weather</button>
+        </form>
         <p class="loc-status" id="locStatus" aria-live="polite"></p>
         <div class="numrow">
           <div class="field">
@@ -442,7 +452,7 @@ var LAYER = (function () {
   function defaults() {
     return { version: 1, unit: 'F', defaultUnit: 'F',
       inputs: { temp: 25, wind: 10, precip: 'none', time: 'day', sky: 'cloud', activity: 'easyrun', pref: 'normal' },
-      prefOffsetPersonal: 0, closet: {}, feedback: [] };
+      prefOffsetPersonal: 0, closet: {}, feedback: [], place: null };
   }
   function pick(v, list, d) { return list.some(function (o) { return o[0] === v; }) ? v : d; }
   function sanitize(raw) {
@@ -460,6 +470,10 @@ var LAYER = (function () {
       Object.keys(raw.closet).forEach(function (k) {
         if (Object.prototype.hasOwnProperty.call(LAYER.DEFAULT_NAMES, k) && typeof raw.closet[k] === 'string' && raw.closet[k].trim()) s.closet[k] = raw.closet[k].trim().slice(0, 60);
       });
+    }
+    var pl = raw.place;
+    if (pl && typeof pl === 'object' && /^\d{5}$/.test(String(pl.zip)) && isFinite(pl.lat) && isFinite(pl.lon)) {
+      s.place = { zip: String(pl.zip), lat: Number(pl.lat), lon: Number(pl.lon), name: typeof pl.name === 'string' ? pl.name.slice(0, 60) : '' };
     }
     if (Array.isArray(raw.feedback)) s.feedback = raw.feedback.filter(function (f) { return f && typeof f === 'object' && typeof f.verdict === 'string'; }).slice(-20);
     return s;
@@ -627,32 +641,77 @@ var LAYER = (function () {
       return c;
     });
   }
+  function applyConditions(c, where) {
+    S.inputs.temp = Math.round(c.temperature_2m);
+    S.inputs.wind = Math.max(0, Math.round(c.wind_speed_10m));
+    S.inputs.precip = LAYER.precipFromCode(c.weather_code);
+    if (c.is_day === 0 || c.is_day === 1) S.inputs.time = c.is_day ? 'day' : 'night';
+    S.inputs.sky = LAYER.skyFrom(c.weather_code, c.cloud_cover);
+    save(); fillInputs(); readField('temp'); readField('wind'); syncSegs(); render();
+    var when = typeof c.time === 'string' && c.time.length >= 16 ? ' as of ' + c.time.slice(11, 16) : '';
+    var pName = { none: 'no precipitation', lightrain: 'light rain', rain: 'rain', snow: 'snow', sleet: 'sleet' }[S.inputs.precip];
+    var wTxt = S.unit === 'C' ? Math.round(LAYER.mphToKmh(S.inputs.wind)) + ' km/h' : S.inputs.wind + ' mph';
+    locStatus('Now ' + where + when + ': ' + tDeg(S.inputs.temp) + ', wind ' + wTxt + ', ' + pName + ', ' + S.inputs.time + '. Source: Open-Meteo. Adjust anything below.', false);
+  }
+  function loadAt(lat, lon, where) {
+    locBusy(true);
+    return fetchConditions(lat, lon).then(function (c) { applyConditions(c, where); }).catch(function () {
+      locStatus('Could not reach the weather service. Enter conditions by hand.', true);
+    }).then(function () { locBusy(false); });
+  }
+  var BLOCKED_MSG = 'Location is blocked for this site, so Chrome will not ask again. To allow it, tap the icon left of the address, open Permissions or Site settings, and set Location to Allow. On an iPhone, also turn on Settings, Privacy, Location Services, Chrome. Or use your ZIP code below.';
+  var OS_MSG = 'Your device did not let the browser share a location. Check that Location Services is on for your browser in your phone or computer settings, or use your ZIP code below.';
+  function explainDenied() {
+    try {
+      if (navigator.permissions && navigator.permissions.query) {
+        navigator.permissions.query({ name: 'geolocation' }).then(function (st) {
+          locStatus(st && st.state === 'denied' ? BLOCKED_MSG : OS_MSG, true);
+        }, function () { locStatus(BLOCKED_MSG, true); });
+        return;
+      }
+    } catch (e) { /* fall through */ }
+    locStatus(BLOCKED_MSG, true);
+  }
   function useLocation(quiet) {
-    if (!navigator.geolocation) { if (!quiet) locStatus('This browser cannot share a location. Enter conditions by hand.', true); return; }
-    if (navigator.onLine === false) { if (!quiet) locStatus('You appear to be offline. Enter conditions by hand.', true); return; }
+    if (!window.isSecureContext) { if (!quiet) locStatus('Location needs a secure (https) page. Use your ZIP code below.', true); return; }
+    if (!navigator.geolocation) { if (!quiet) locStatus('This browser cannot share a location. Use your ZIP code or enter conditions by hand.', true); return; }
     locBusy(true); if (!quiet) locStatus('');
     navigator.geolocation.getCurrentPosition(function (pos) {
-      fetchConditions(pos.coords.latitude, pos.coords.longitude).then(function (c) {
-        S.inputs.temp = Math.round(c.temperature_2m);
-        S.inputs.wind = Math.max(0, Math.round(c.wind_speed_10m));
-        S.inputs.precip = LAYER.precipFromCode(c.weather_code);
-        if (c.is_day === 0 || c.is_day === 1) S.inputs.time = c.is_day ? 'day' : 'night';
-        S.inputs.sky = LAYER.skyFrom(c.weather_code, c.cloud_cover);
-        save(); fillInputs(); readField('temp'); readField('wind'); syncSegs(); render();
-        var when = typeof c.time === 'string' && c.time.length >= 16 ? ' as of ' + c.time.slice(11, 16) : '';
-        var pName = { none: 'no precipitation', lightrain: 'light rain', rain: 'rain', snow: 'snow', sleet: 'sleet' }[S.inputs.precip];
-        var wTxt = S.unit === 'C' ? Math.round(LAYER.mphToKmh(S.inputs.wind)) + ' km/h' : S.inputs.wind + ' mph';
-        locStatus('Now near you' + when + ': ' + tDeg(S.inputs.temp) + ', wind ' + wTxt + ', ' + pName + ', ' + S.inputs.time + '. Source: Open-Meteo. Adjust anything below.', false);
-      }).catch(function () {
-        locStatus('Could not reach the weather service. Enter conditions by hand.', true);
-      }).then(function () { locBusy(false); });
+      loadAt(pos.coords.latitude, pos.coords.longitude, 'near you');
     }, function (err) {
       locBusy(false);
       if (quiet) return;
-      locStatus(err && err.code === 1 ? 'Location permission was denied. Allow it in your browser settings or enter conditions by hand.' :
-        'Could not find your location. Try again or enter conditions by hand.', true);
-    }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+      if (err && err.code === 1) explainDenied();
+      else if (err && err.code === 3) locStatus('Finding your location took too long. Try again or use your ZIP code below.', true);
+      else locStatus('Could not find your location. Try again or use your ZIP code below.', true);
+    }, { enableHighAccuracy: false, timeout: 20000, maximumAge: 600000 });
   }
+  function lookupZip(zip) {
+    return fetch('https://api.zippopotam.us/us/' + zip).then(function (r) {
+      if (r.status === 404) throw new Error('notfound');
+      if (!r.ok) throw new Error('http');
+      return r.json();
+    }).then(function (j) {
+      var p = j && j.places && j.places[0];
+      if (!p) throw new Error('notfound');
+      var lat = Number(p.latitude), lon = Number(p.longitude);
+      if (!isFinite(lat) || !isFinite(lon)) throw new Error('notfound');
+      return { zip: zip, lat: lat, lon: lon, name: String(p['place name'] || '') + (p['state abbreviation'] ? ', ' + p['state abbreviation'] : '') };
+    });
+  }
+  $('zipForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var zip = $('zipIn').value.trim();
+    if (!/^\d{5}$/.test(zip)) { locStatus('Enter a 5 digit US ZIP code.', true); return; }
+    locBusy(true); locStatus('');
+    lookupZip(zip).then(function (pl) {
+      S.place = pl; save();
+      return loadAt(pl.lat, pl.lon, 'in ' + (pl.name || zip));
+    }).catch(function (err) {
+      locBusy(false);
+      locStatus(err && err.message === 'notfound' ? 'That ZIP code was not found. Check the number and try again.' : 'Could not look up that ZIP code. Check your connection or enter conditions by hand.', true);
+    });
+  });
   $('locate').addEventListener('click', function () { useLocation(false); });
 
   // feedback
@@ -751,7 +810,7 @@ var LAYER = (function () {
     try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
     S = defaults(); save();
     fillInputs(); readField('temp'); readField('wind'); syncSegs(); render(); buildCloset(); syncSetUnit();
-    $('fbToast').textContent = '';
+    $('fbToast').textContent = ''; $('zipIn').value = ''; locStatus('');
     $('resetConfirm').classList.add('hidden');
     $('restoreMsg').textContent = 'All data reset.'; $('restoreMsg').className = 'msg';
   });
@@ -760,9 +819,16 @@ var LAYER = (function () {
   // Refresh from the device location on open when permission was already granted.
   try {
     if (navigator.permissions && navigator.permissions.query) {
-      navigator.permissions.query({ name: 'geolocation' }).then(function (st) { if (st && st.state === 'granted') useLocation(true); }, function () {});
-    }
-  } catch (e) { /* permissions API unavailable */ }
+      navigator.permissions.query({ name: 'geolocation' }).then(function (st) {
+        if (st && st.state === 'granted') useLocation(true); else refreshSavedPlace();
+      }, refreshSavedPlace);
+    } else refreshSavedPlace();
+  } catch (e) { refreshSavedPlace(); }
+  function refreshSavedPlace() {
+    if (!S.place) return;
+    $('zipIn').value = S.place.zip;
+    loadAt(S.place.lat, S.place.lon, 'in ' + (S.place.name || S.place.zip));
+  }
 })();
 </script>
 </body>
