@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="apple-touch-icon" href="https://augustineiacopelli.github.io/appaday/icons/213.png">
+<meta name="apple-mobile-web-app-title" content="Layer Up">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="https://augustineiacopelli.github.io/appaday/manifests/213.webmanifest">
+<script src="https://augustineiacopelli.github.io/appaday/save.js" defer></script>
+<title>Layer Up | AppADay 213</title>
+<meta name="description" content="What to wear for a winter run or walk. Enter temperature, wind, precipitation and effort to get wind chill, a dress-like temperature, a frostbite safety band and a head-to-toe outfit from your own closet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1220; --bg2:#121a2c; --surface:#172036; --surface2:#1f2a44; --line:#2e3b5a;
+  --text:#eef2fb; --muted:#a7b2cc; --accent:#D14D72; --accent-text:#f07d9c; --on-accent:#1a0810;
+  --ice:#8fd3f4; --radius:18px;
+  --display:"Bricolage Grotesque",system-ui,sans-serif; --sans:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --b-ok:#3fb68b; --b-cold:#5aa9e6; --b-fb30:#e9a23b; --b-fb10:#ee6a3c; --b-inside:#e0465a;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;color:var(--text);font-family:var(--sans);line-height:1.5;
+  background:radial-gradient(120% 60% at 50% -10%,#24305a 0%,var(--bg) 60%) fixed,var(--bg)}
+a{color:var(--accent-text)}
+h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{width:100%;max-width:1040px;margin:0 auto;padding:0 1rem}
+header.top{position:sticky;top:0;z-index:20;background:rgba(13,18,32,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:.75rem;min-height:60px;padding-top:env(safe-area-inset-top)}
+.brand{display:flex;align-items:center;gap:.6rem;flex:1;min-width:0}
+.logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(140deg,#e8668a,#a93458);display:grid;place-items:center;flex:none}
+.brand h1{font-size:1.35rem;font-weight:800;letter-spacing:-.01em}
+.brand small{display:block;color:var(--muted);font-size:.78rem;font-family:var(--sans)}
+.back{color:var(--muted);text-decoration:none;font-size:.85rem;min-height:44px;display:inline-flex;align-items:center;padding:0 .4rem}
+.back:hover{color:var(--text)}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center}
+.icon-btn:hover{border-color:var(--accent)}
+main{flex:1;padding:1rem 0 2rem}
+.grid{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}
+.col{display:grid;gap:1rem;min-width:0}
+@media (min-width:860px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1rem}
+.card h2{font-size:1.15rem;font-weight:800;margin-bottom:.75rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.field{margin-bottom:.85rem}
+.field>label,.flabel{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:.3rem;text-transform:uppercase;letter-spacing:.04em}
+.numrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6rem}
+.numbox{display:flex;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:12px;min-height:52px;padding:0 .2rem}
+.numbox:focus-within{border-color:var(--accent)}
+.numbox input{flex:1;min-width:0;width:100%;background:transparent;border:0;outline:0;font-size:1.4rem;font-weight:700;font-family:var(--display);padding:.3rem .2rem;text-align:center;-moz-appearance:textfield}
+.numbox input::-webkit-outer-spin-button,.numbox input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.numbox .u{color:var(--muted);font-weight:600;padding-right:.1rem;font-size:.85rem}
+.step{width:34px;flex:none;height:44px;border:0;background:transparent;color:var(--muted);font-size:1.3rem;border-radius:8px}
+.step:hover{color:var(--text);background:var(--surface2)}
+.locate{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;min-height:48px;margin-bottom:.5rem;padding:0 1rem;border-radius:12px;border:1px solid var(--accent);background:rgba(209,77,114,.14);font-weight:700}
+.locate:hover{background:rgba(209,77,114,.24)}
+.locate:disabled{opacity:.6;cursor:wait}
+.loc-status{margin:0 0 .85rem;font-size:.85rem;color:var(--muted)}
+.loc-status:empty{display:none}
+.loc-status.bad{color:#ff9aa8}
+.err{color:#ff9aa8;font-size:.85rem;margin-top:.3rem}
+.seg{display:flex;flex-wrap:wrap;gap:.4rem}
+.seg button{min-height:44px;padding:.4rem .8rem;border-radius:999px;border:1px solid var(--line);background:var(--bg2);font-weight:600;font-size:.92rem}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.unit-toggle{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.unit-toggle button{min-height:36px;min-width:64px;border:0;background:transparent;font-size:.82rem;font-weight:700;padding:0 .6rem}
+.unit-toggle button[aria-pressed="true"]{background:var(--surface2);color:var(--accent-text)}
+/* readout */
+.readout{position:relative;overflow:hidden}
+.dress{display:flex;align-items:flex-end;gap:1rem;flex-wrap:wrap}
+.dress .big{font-family:var(--display);font-weight:800;font-size:clamp(3.6rem,13vw,5.2rem);line-height:.9;letter-spacing:-.03em}
+.dress .lbl{color:var(--muted);font-size:.9rem;margin-bottom:.4rem}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem;margin-top:.9rem}
+.fact{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:.55rem .7rem}
+.fact b{display:block;font-family:var(--display);font-size:1.25rem}
+.fact span{color:var(--muted);font-size:.8rem}
+.band{margin-top:.9rem;border-radius:14px;padding:.75rem .9rem;font-weight:700;display:flex;gap:.6rem;align-items:center;color:#0b0f19}
+.band .dot{width:12px;height:12px;border-radius:50%;background:#0b0f19;opacity:.55;flex:none}
+.band small{display:block;font-weight:500;opacity:.85}
+.band.ok{background:var(--b-ok)}.band.cold{background:var(--b-cold)}.band.fb30{background:var(--b-fb30)}.band.fb10{background:var(--b-fb10)}.band.inside{background:var(--b-inside);color:#fff}
+.band.inside .dot{background:#fff}
+.note{color:var(--muted);font-size:.85rem;margin:.6rem 0 0}
+.calc-line{color:var(--muted);font-size:.82rem;margin-top:.5rem}
+/* outfit */
+.outfit-wrap{display:grid;grid-template-columns:92px 1fr;gap:.9rem;align-items:start}
+.figure svg{width:100%;height:auto;display:block}
+.figure .z{fill:var(--surface2);stroke:var(--line);stroke-width:1.5;transition:fill .25s}
+.figure .z.on{fill:var(--accent);stroke:#f3a0b8}
+.figure .z.on[data-z="outer"]{fill:#8e2f4b}
+.zones{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.zones li{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;padding:.5rem .65rem;background:var(--bg2);border:1px solid var(--line);border-radius:12px}
+.zones .zn{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;font-weight:700;flex:none}
+.zones .it{font-weight:600;text-align:right}
+.zones li.none .it{color:var(--muted);font-weight:500;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.8rem}
+.chip{display:inline-flex;align-items:center;gap:.4rem;padding:.4rem .75rem;border-radius:999px;background:rgba(209,77,114,.15);border:1px solid rgba(209,77,114,.55);font-size:.88rem;font-weight:600}
+.chip.warn{background:rgba(224,70,90,.2);border-color:#e0465a}
+/* feedback */
+.fb{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.fb button{min-height:56px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);font-weight:700;padding:.4rem}
+.fb button:hover{border-color:var(--accent)}
+.fb button small{display:block;font-weight:500;color:var(--muted);font-size:.75rem}
+.toast{margin-top:.6rem;font-size:.88rem;color:var(--ice);min-height:1.3em}
+.hidden{display:none!important}
+.placeholder{color:var(--muted);text-align:center;padding:1.5rem .5rem}
+footer{border-top:1px solid var(--line);padding:1.2rem 0 calc(1.2rem + env(safe-area-inset-bottom));color:var(--muted);font-size:.85rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:.5rem 1rem;justify-content:space-between;align-items:center}
+footer a{min-height:44px;display:inline-flex;align-items:center}
+/* modal */
+.modal-back{position:fixed;inset:0;z-index:70;background:rgba(4,6,12,.75);display:flex;align-items:flex-end;justify-content:center}
+.modal-back[hidden]{display:none}
+.modal{background:var(--surface);border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:600px;max-height:92dvh;overflow-y:auto;padding:1rem 1rem 1.5rem}
+@media (min-width:640px){.modal-back{align-items:center}.modal{border-radius:20px}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem}
+.modal section{border-top:1px solid var(--line);padding:.85rem 0}
+.modal h3{font-size:1rem;margin-bottom:.5rem}
+.closet-zone{margin-bottom:.7rem}
+.closet-zone h4{margin:.3rem 0;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.crow{display:grid;grid-template-columns:1fr auto;gap:.4rem;align-items:center;margin-bottom:.35rem}
+.crow input{min-height:44px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:.4rem .6rem;width:100%}
+.crow input.custom{border-color:var(--accent)}
+.linkbtn{background:none;border:0;color:var(--accent-text);min-height:44px;padding:0 .4rem;font-size:.85rem;text-decoration:underline}
+.linkbtn:disabled{color:var(--muted);text-decoration:none;opacity:.5;cursor:default}
+.btn{min-height:44px;padding:.5rem 1rem;border-radius:12px;border:1px solid var(--line);background:var(--surface2);font-weight:700}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{background:#5a1a26;border-color:#e0465a;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.msg{font-size:.88rem;margin-top:.4rem;color:var(--ice)}
+.msg.bad{color:#ff9aa8}
+.confirm-box{margin-top:.6rem;padding:.75rem;border:1px solid #e0465a;border-radius:12px;background:rgba(224,70,90,.1)}
+@media (max-width:480px){.brand small{display:none}.outfit-wrap{grid-template-columns:58px minmax(0,1fr);gap:.6rem}.zones li{flex-direction:column;gap:.05rem}.zones .it{text-align:left}}
+:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg></div>
+      <div><h1>Layer Up</h1><small>Winter run and walk outfit advisor</small></div>
+    </div>
+    <a class="back" href="https://augustineiacopelli.github.io/appaday/">AppADay</a>
+    <button class="icon-btn" id="gearBtn" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <div class="wrap grid">
+    <div class="col">
+      <section class="card" aria-labelledby="condTitle">
+        <h2 id="condTitle">Conditions
+          <span class="unit-toggle" role="group" aria-label="Units">
+            <button type="button" data-unit="F" aria-pressed="true">F, mph</button>
+            <button type="button" data-unit="C" aria-pressed="false">C, km/h</button>
+          </span>
+        </h2>
+        <button class="locate" id="locate" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span id="locateLabel">Use my location</span>
+        </button>
+        <p class="loc-status" id="locStatus" aria-live="polite"></p>
+        <div class="numrow">
+          <div class="field">
+            <label for="tempIn">Air temp</label>
+            <div class="numbox">
+              <button type="button" class="step" data-step="temp" data-dir="-1" aria-label="Colder">-</button>
+              <input id="tempIn" type="number" inputmode="decimal" step="1" aria-describedby="tempErr">
+              <span class="u" id="tempU">F</span>
+              <button type="button" class="step" data-step="temp" data-dir="1" aria-label="Warmer">+</button>
+            </div>
+            <div class="err hidden" id="tempErr" role="alert"></div>
+          </div>
+          <div class="field">
+            <label for="windIn">Wind</label>
+            <div class="numbox">
+              <button type="button" class="step" data-step="wind" data-dir="-1" aria-label="Less wind">-</button>
+              <input id="windIn" type="number" inputmode="decimal" step="1" min="0" aria-describedby="windErr">
+              <span class="u" id="windU">mph</span>
+              <button type="button" class="step" data-step="wind" data-dir="1" aria-label="More wind">+</button>
+            </div>
+            <div class="err hidden" id="windErr" role="alert"></div>
+          </div>
+        </div>
+        <div class="field"><span class="flabel" id="lblPrecip">Precipitation</span><div class="seg" role="group" aria-labelledby="lblPrecip" data-key="precip"></div></div>
+        <div class="field"><span class="flabel" id="lblTime">Time</span><div class="seg" role="group" aria-labelledby="lblTime" data-key="time"></div></div>
+        <div class="field"><span class="flabel" id="lblSky">Sky</span><div class="seg" role="group" aria-labelledby="lblSky" data-key="sky"></div></div>
+        <div class="field"><span class="flabel" id="lblAct">Activity</span><div class="seg" role="group" aria-labelledby="lblAct" data-key="activity"></div></div>
+        <div class="field" style="margin-bottom:0"><span class="flabel" id="lblPref">I usually</span><div class="seg" role="group" aria-labelledby="lblPref" data-key="pref"></div></div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card readout" aria-labelledby="readTitle" aria-live="polite">
+        <h2 id="readTitle">Readout</h2>
+        <div id="readBody">
+          <div class="dress">
+            <div><div class="lbl">Dress like it's</div><div class="big" id="dressBig">--</div></div>
+          </div>
+          <div class="facts">
+            <div class="fact"><b id="airVal">--</b><span>Air temp</span></div>
+            <div class="fact"><b id="wcVal">--</b><span>Wind chill</span></div>
+          </div>
+          <p class="note hidden" id="wcNote">n/a, wind chill applies at 50F or below with wind over 3 mph.</p>
+          <div class="band" id="band"><span class="dot"></span><div><span id="bandTitle"></span><small id="bandSub"></small></div></div>
+          <div class="calc-line" id="calcLine"></div>
+        </div>
+        <div class="placeholder hidden" id="readErr">Fix the highlighted fields to see your readout.</div>
+      </section>
+
+      <section class="card" aria-labelledby="outTitle">
+        <h2 id="outTitle">Outfit</h2>
+        <div id="outBody">
+          <div class="outfit-wrap">
+            <div class="figure" aria-hidden="true">
+              <svg viewBox="0 0 92 200">
+                <circle class="z" data-z="head" cx="46" cy="20" r="15"/>
+                <rect class="z" data-z="neck" x="38" y="36" width="16" height="9" rx="4"/>
+                <path class="z" data-z="outer" d="M22 48 Q46 42 70 48 L80 98 L70 100 L66 70 L66 108 L26 108 L26 70 L22 100 L12 98 Z"/>
+                <rect class="z" data-z="base" x="32" y="56" width="28" height="44" rx="6"/>
+                <circle class="z" data-z="hands" cx="16" cy="108" r="7"/>
+                <circle class="z" data-z="hands" cx="76" cy="108" r="7"/>
+                <path class="z" data-z="legs" d="M27 110 L65 110 L63 178 L50 178 L46 126 L42 178 L29 178 Z"/>
+                <rect class="z" data-z="feet" x="22" y="180" width="21" height="11" rx="5"/>
+                <rect class="z" data-z="feet" x="49" y="180" width="21" height="11" rx="5"/>
+              </svg>
+            </div>
+            <ul class="zones" id="zones"></ul>
+          </div>
+          <div class="chips" id="chips"></div>
+        </div>
+        <div class="placeholder hidden" id="outErr">Your outfit appears once the conditions are valid.</div>
+      </section>
+
+      <section class="card" aria-labelledby="fbTitle">
+        <h2 id="fbTitle">After your run</h2>
+        <div class="fb">
+          <button type="button" data-fb="cold">Too cold<small>dress warmer</small></button>
+          <button type="button" data-fb="right">Just right<small>keep it</small></button>
+          <button type="button" data-fb="warm">Too warm<small>dress lighter</small></button>
+        </div>
+        <div class="toast" id="fbToast" aria-live="polite"></div>
+        <p class="note" id="offsetLine"></p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Layer Up, AppADay 213. A guide, not medical advice.</span>
+    <a href="https://augustineiacopelli.github.io/appaday/">Back to the AppADay portfolio</a>
+  </div>
+</footer>
+
+<div class="modal-back" id="setBack" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <div class="modal-head"><h2 id="setTitle">Settings</h2><button class="icon-btn" id="setClose" aria-label="Close settings">X</button></div>
+    <section>
+      <h3>My closet</h3>
+      <p class="note" style="margin-top:0">Rename any item to what you actually own. Blank or reset returns the default name.</p>
+      <div id="closet"></div>
+    </section>
+    <section>
+      <h3>Personal offset</h3>
+      <p class="note" style="margin-top:0" id="setOffset"></p>
+      <div class="row"><button class="btn" id="offReset">Reset offset to 0</button></div>
+    </section>
+    <section>
+      <h3>Default units</h3>
+      <div class="seg" id="setUnit" role="group" aria-label="Default units">
+        <button type="button" data-u="F" aria-pressed="true">F and mph</button>
+        <button type="button" data-u="C" aria-pressed="false">C and km/h</button>
+      </div>
+    </section>
+    <section>
+      <h3>Backup and restore</h3>
+      <div class="row">
+        <button class="btn" id="backupBtn">Download backup</button>
+        <label class="btn" for="restoreIn" style="display:inline-flex;align-items:center">Restore from file</label>
+        <input type="file" id="restoreIn" accept="application/json,.json" class="hidden">
+      </div>
+      <div class="msg" id="restoreMsg" aria-live="polite"></div>
+    </section>
+    <section>
+      <h3>Reset everything</h3>
+      <button class="btn danger" id="resetAll">Reset all data</button>
+      <div class="confirm-box hidden" id="resetConfirm">
+        <p style="margin:0 0 .5rem">This clears your closet names, offset, feedback and saved conditions. Continue?</p>
+        <div class="row"><button class="btn danger" id="resetYes">Yes, reset</button><button class="btn" id="resetNo">Cancel</button></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+/* CALC-START */
+var LAYER = (function () {
+  'use strict';
+  function fToC(f) { return (f - 32) * 5 / 9; }
+  function cToF(c) { return c * 9 / 5 + 32; }
+  function kmhToMph(k) { return k / 1.609344; }
+  function mphToKmh(m) { return m * 1.609344; }
+
+  function windChill(T, V) {
+    if (!(T <= 50) || !(V > 3)) return null;
+    var p = Math.pow(V, 0.16);
+    return Math.round(35.74 + 0.6215 * T - 35.75 * p + 0.4275 * T * p);
+  }
+  function feelsLike(T, V) {
+    var wc = windChill(T, V);
+    return wc === null ? Math.round(T) : wc;
+  }
+
+  var EFFORT = Object.freeze({ easywalk: 5, brisk: 10, easyrun: 15, hardrun: 20 });
+  var WET = Object.freeze({ none: 0, lightrain: -5, rain: -8, snow: -3, sleet: -8 });
+  var PREF = Object.freeze({ cold: -5, normal: 0, warm: 5 });
+
+  function skyOffset(time, sky) {
+    if (time === 'night') return -5;
+    return sky === 'sun' ? 3 : 0;
+  }
+  function offsets(input) {
+    return {
+      effort: EFFORT[input.activity] || 0,
+      wet: WET[input.precip] || 0,
+      sky: skyOffset(input.time, input.sky),
+      pref: (PREF[input.pref] || 0) + (Number(input.personal) || 0)
+    };
+  }
+  function dressLike(input) {
+    var o = offsets(input);
+    return Math.round(feelsLike(input.temp, input.wind) + o.effort + o.wet + o.sky + o.pref);
+  }
+
+  var BANDS = Object.freeze([
+    Object.freeze({ max: -45, id: 'inside', msg: 'Stay inside or use the treadmill' }),
+    Object.freeze({ max: -35, id: 'fb10', msg: 'Frostbite possible in 10 minutes' }),
+    Object.freeze({ max: -18, id: 'fb30', msg: 'Frostbite possible in 30 minutes' }),
+    Object.freeze({ max: 29, id: 'cold', msg: 'Cold' }),
+    Object.freeze({ max: Infinity, id: 'ok', msg: 'Comfortable' })
+  ]);
+  function safetyBand(feels) {
+    for (var i = 0; i < BANDS.length; i++) if (feels <= BANDS[i].max) return { id: BANDS[i].id, msg: BANDS[i].msg };
+    return { id: 'ok', msg: 'Comfortable' };
+  }
+
+  function fz(rows) { return Object.freeze(rows.map(function (r) { return Object.freeze(r); })); }
+  var ZONES = Object.freeze(['head', 'hands', 'neck', 'base', 'outer', 'legs', 'feet']);
+  var ZONE_NAMES = Object.freeze({ head: 'Head', hands: 'Hands', neck: 'Neck and face', base: 'Torso base', outer: 'Torso outer', legs: 'Legs', feet: 'Feet' });
+  var THRESHOLDS = Object.freeze({
+    head: fz([[50, 'none'], [35, 'ear_band'], [20, 'beanie'], [-999, 'thermal_hat']]),
+    hands: fz([[50, 'none'], [40, 'light_gloves'], [25, 'gloves'], [10, 'mittens'], [-999, 'mittens_liners']]),
+    neck: fz([[30, 'none'], [15, 'neck_gaiter'], [-999, 'balaclava']]),
+    base: fz([[60, 'ss_tee'], [45, 'ls_tech'], [30, 'mid_base'], [-999, 'mid_base_fleece']]),
+    outer: fz([[45, 'none'], [30, 'wind_vest'], [15, 'wind_jacket'], [-999, 'insul_jacket']]),
+    legs: fz([[50, 'shorts'], [35, 'tights'], [20, 'thermal_tights'], [-999, 'thermal_tights_pants']]),
+    feet: fz([[30, 'tech_socks'], [15, 'wool_socks'], [-999, 'heavy_wool_socks']])
+  });
+  var DEFAULT_NAMES = Object.freeze({
+    ear_band: 'Ear band', beanie: 'Beanie', thermal_hat: 'Thermal hat',
+    light_gloves: 'Light gloves', gloves: 'Gloves', mittens: 'Mittens', mittens_liners: 'Mittens with liners',
+    neck_gaiter: 'Neck gaiter', balaclava: 'Balaclava',
+    ss_tee: 'Short sleeve tech tee', ls_tech: 'Long sleeve tech shirt', mid_base: 'Midweight base layer', mid_base_fleece: 'Midweight base plus fleece mid',
+    wind_vest: 'Wind vest', wind_jacket: 'Wind jacket', insul_jacket: 'Insulated wind jacket',
+    shorts: 'Shorts', tights: 'Running tights', thermal_tights: 'Thermal tights', thermal_tights_pants: 'Thermal tights plus wind pants',
+    tech_socks: 'Tech socks', wool_socks: 'Wool socks', heavy_wool_socks: 'Heavy wool socks',
+    reflective: 'Reflective vest or bands', light: 'Headlamp or clip light', traction: 'Traction cleats',
+    shell: 'Waterproof shell', cover_skin: 'Cover all exposed skin'
+  });
+  var ADDON_IDS = Object.freeze(['reflective', 'light', 'traction', 'shell', 'cover_skin']);
+
+  function outfit(d) {
+    var out = {};
+    ZONES.forEach(function (z) {
+      var rows = THRESHOLDS[z];
+      for (var i = 0; i < rows.length; i++) if (rows[i][0] <= d) { out[z] = rows[i][1]; return; }
+      out[z] = rows[rows.length - 1][1];
+    });
+    return out;
+  }
+
+  function addOns(input, feels) {
+    var a = [];
+    var p = input.precip || 'none';
+    if (input.time === 'night') { a.push('reflective'); a.push('light'); }
+    if (p === 'snow' || p === 'sleet' || (p !== 'none' && input.temp <= 34)) a.push('traction');
+    if (p === 'lightrain' || p === 'rain' || p === 'sleet') a.push('shell');
+    if (feels <= -18) a.push('cover_skin');
+    return a;
+  }
+
+  // Open-Meteo WMO weather code to the app's precipitation choices.
+  function precipFromCode(code) {
+    var c = Number(code);
+    if (c === 56 || c === 57 || c === 66 || c === 67) return 'sleet';
+    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return 'snow';
+    if (c === 51 || c === 53 || c === 55 || c === 61 || c === 80) return 'lightrain';
+    if (c === 63 || c === 65 || c === 81 || c === 82 || (c >= 95 && c <= 99)) return 'rain';
+    return 'none';
+  }
+  function skyFrom(code, cloudCover) {
+    if (typeof cloudCover === 'number' && isFinite(cloudCover)) return cloudCover >= 50 ? 'cloud' : 'sun';
+    return Number(code) <= 1 ? 'sun' : 'cloud';
+  }
+
+  function nudge(offset, feedback) {
+    var d = feedback === 'cold' ? -2 : feedback === 'warm' ? 2 : 0;
+    return Math.max(-10, Math.min(10, (Number(offset) || 0) + d));
+  }
+
+  return Object.freeze({
+    fToC: fToC, cToF: cToF, kmhToMph: kmhToMph, mphToKmh: mphToKmh,
+    windChill: windChill, feelsLike: feelsLike, offsets: offsets, dressLike: dressLike,
+    safetyBand: safetyBand, outfit: outfit, addOns: addOns, nudge: nudge,
+    precipFromCode: precipFromCode, skyFrom: skyFrom,
+    THRESHOLDS: THRESHOLDS, DEFAULT_NAMES: DEFAULT_NAMES, ZONES: ZONES, ZONE_NAMES: ZONE_NAMES,
+    ADDON_IDS: ADDON_IDS, EFFORT: EFFORT, WET: WET, PREF: PREF
+  });
+})();
+/* CALC-END */
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'appaday-213-layerup';
+  var OPTIONS = {
+    precip: [['none', 'None'], ['lightrain', 'Light rain'], ['rain', 'Rain'], ['snow', 'Snow'], ['sleet', 'Sleet']],
+    time: [['day', 'Day'], ['night', 'Night']],
+    sky: [['sun', 'Sun'], ['cloud', 'Cloud']],
+    activity: [['easywalk', 'Easy walk'], ['brisk', 'Brisk walk'], ['easyrun', 'Easy run'], ['hardrun', 'Hard run or race']],
+    pref: [['cold', 'Run cold'], ['normal', 'Normal'], ['warm', 'Run warm']]
+  };
+  function defaults() {
+    return { version: 1, unit: 'F', defaultUnit: 'F',
+      inputs: { temp: 25, wind: 10, precip: 'none', time: 'day', sky: 'cloud', activity: 'easyrun', pref: 'normal' },
+      prefOffsetPersonal: 0, closet: {}, feedback: [] };
+  }
+  function pick(v, list, d) { return list.some(function (o) { return o[0] === v; }) ? v : d; }
+  function sanitize(raw) {
+    var d = defaults();
+    if (!raw || typeof raw !== 'object') return d;
+    var s = d;
+    if (raw.unit === 'C' || raw.unit === 'F') s.unit = raw.unit;
+    if (raw.defaultUnit === 'C' || raw.defaultUnit === 'F') s.defaultUnit = raw.defaultUnit;
+    var i = raw.inputs || {};
+    if (typeof i.temp === 'number' && isFinite(i.temp)) s.inputs.temp = i.temp;
+    if (typeof i.wind === 'number' && isFinite(i.wind)) s.inputs.wind = i.wind;
+    Object.keys(OPTIONS).forEach(function (k) { s.inputs[k] = pick(i[k], OPTIONS[k], s.inputs[k]); });
+    if (typeof raw.prefOffsetPersonal === 'number' && isFinite(raw.prefOffsetPersonal)) s.prefOffsetPersonal = Math.max(-10, Math.min(10, Math.round(raw.prefOffsetPersonal)));
+    if (raw.closet && typeof raw.closet === 'object') {
+      Object.keys(raw.closet).forEach(function (k) {
+        if (Object.prototype.hasOwnProperty.call(LAYER.DEFAULT_NAMES, k) && typeof raw.closet[k] === 'string' && raw.closet[k].trim()) s.closet[k] = raw.closet[k].trim().slice(0, 60);
+      });
+    }
+    if (Array.isArray(raw.feedback)) s.feedback = raw.feedback.filter(function (f) { return f && typeof f === 'object' && typeof f.verdict === 'string'; }).slice(-20);
+    return s;
+  }
+  function load() { try { return sanitize(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return defaults(); } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable */ } }
+
+  var S = load();
+  var $ = function (id) { return document.getElementById(id); };
+  var tempIn = $('tempIn'), windIn = $('windIn');
+  var valid = { temp: true, wind: true };
+
+  function nameOf(id) { return S.closet[id] || LAYER.DEFAULT_NAMES[id] || id; }
+  function tDisp(f) { return S.unit === 'C' ? LAYER.fToC(f) : f; }
+  function tDeg(f) { return Math.round(tDisp(f)) + (S.unit === 'C' ? 'C' : 'F'); }
+  function dDeg(df) { var v = S.unit === 'C' ? df * 5 / 9 : df; v = Math.round(v * 10) / 10; return (v > 0 ? '+' : '') + v + (S.unit === 'C' ? 'C' : 'F'); }
+  function trimNum(n) { return String(Math.round(n * 10) / 10); }
+
+  function fillInputs() {
+    tempIn.value = trimNum(tDisp(S.inputs.temp));
+    windIn.value = trimNum(S.unit === 'C' ? LAYER.mphToKmh(S.inputs.wind) : S.inputs.wind);
+    $('tempU').textContent = S.unit === 'C' ? 'C' : 'F';
+    $('windU').textContent = S.unit === 'C' ? 'km/h' : 'mph';
+    document.querySelectorAll('.unit-toggle button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.unit === S.unit)); });
+  }
+
+  function buildSegs() {
+    document.querySelectorAll('.seg[data-key]').forEach(function (g) {
+      var key = g.dataset.key;
+      g.textContent = '';
+      OPTIONS[key].forEach(function (o) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.textContent = o[1]; b.dataset.v = o[0];
+        b.addEventListener('click', function () { S.inputs[key] = o[0]; save(); syncSegs(); render(); });
+        g.appendChild(b);
+      });
+    });
+    syncSegs();
+  }
+  function syncSegs() {
+    document.querySelectorAll('.seg[data-key] button').forEach(function (b) {
+      var key = b.parentNode.dataset.key;
+      b.setAttribute('aria-pressed', String(S.inputs[key] === b.dataset.v));
+      if (key === 'sky') b.disabled = S.inputs.time === 'night';
+    });
+  }
+
+  function readField(which) {
+    var el = which === 'temp' ? tempIn : windIn;
+    var errEl = $(which + 'Err');
+    var raw = el.value.trim();
+    var n = raw === '' ? NaN : Number(raw);
+    var msg = '';
+    if (which === 'temp') {
+      var lo = -40, hi = S.unit === 'C' ? 21 : 70;
+      if (!isFinite(n)) msg = 'Enter a temperature.';
+      else if (n < lo || n > hi) msg = 'Use ' + lo + ' to ' + hi + (S.unit === 'C' ? ' C.' : ' F.');
+      else S.inputs.temp = S.unit === 'C' ? LAYER.cToF(n) : n;
+    } else {
+      var whi = S.unit === 'C' ? 97 : 60;
+      if (!isFinite(n)) msg = 'Enter a wind speed (0 for calm).';
+      else if (n < 0 || n > whi) msg = 'Use 0 to ' + whi + (S.unit === 'C' ? ' km/h.' : ' mph.');
+      else S.inputs.wind = S.unit === 'C' ? LAYER.kmhToMph(n) : n;
+    }
+    valid[which] = !msg;
+    errEl.textContent = msg;
+    errEl.classList.toggle('hidden', !msg);
+    el.setAttribute('aria-invalid', String(!!msg));
+  }
+
+  var lastDress = null;
+  function render() {
+    var ok = valid.temp && valid.wind;
+    ['readBody', 'outBody'].forEach(function (id) { $(id).classList.toggle('hidden', !ok); });
+    $('readErr').classList.toggle('hidden', ok);
+    $('outErr').classList.toggle('hidden', ok);
+    renderOffset();
+    if (!ok) { lastDress = null; return; }
+    var inp = {};
+    Object.keys(S.inputs).forEach(function (k) { inp[k] = S.inputs[k]; });
+    inp.personal = S.prefOffsetPersonal;
+    var wc = LAYER.windChill(inp.temp, inp.wind);
+    var feels = LAYER.feelsLike(inp.temp, inp.wind);
+    var d = LAYER.dressLike(inp);
+    lastDress = d;
+    var o = LAYER.offsets(inp);
+    $('dressBig').textContent = tDeg(d);
+    $('airVal').textContent = tDeg(inp.temp);
+    $('wcVal').textContent = wc === null ? 'n/a' : tDeg(wc);
+    $('wcNote').classList.toggle('hidden', wc !== null);
+    var band = LAYER.safetyBand(feels);
+    $('band').className = 'band ' + band.id;
+    $('bandTitle').textContent = band.msg;
+    var sub = { ok: 'Low cold risk. Dress for the effort.', cold: 'Cover your hands and ears as it drops.',
+      fb30: 'Cover all skin, shorten the route, stay near shelter.', fb10: 'Exposed skin freezes fast. Consider going inside.',
+      inside: 'Too dangerous for a normal outing.' }[band.id];
+    $('bandSub').textContent = sub;
+    $('calcLine').textContent = 'Feels ' + tDeg(feels) + ', effort ' + dDeg(o.effort) + ', wet ' + dDeg(o.wet) + ', light ' + dDeg(o.sky) + ', you ' + dDeg(o.pref) + '.';
+
+    var out = LAYER.outfit(d);
+    var ul = $('zones'); ul.textContent = '';
+    LAYER.ZONES.forEach(function (z) {
+      var li = document.createElement('li');
+      var id = out[z];
+      li.className = id === 'none' ? 'none' : '';
+      var a = document.createElement('span'); a.className = 'zn'; a.textContent = LAYER.ZONE_NAMES[z];
+      var b = document.createElement('span'); b.className = 'it'; b.textContent = id === 'none' ? 'nothing needed' : nameOf(id);
+      li.appendChild(a); li.appendChild(b); ul.appendChild(li);
+    });
+    document.querySelectorAll('.figure .z').forEach(function (p) {
+      var z = p.getAttribute('data-z');
+      p.classList.toggle('on', out[z] !== 'none');
+    });
+    var chips = $('chips'); chips.textContent = '';
+    LAYER.addOns(inp, feels).forEach(function (id) {
+      var c = document.createElement('span');
+      c.className = 'chip' + (id === 'cover_skin' ? ' warn' : '');
+      c.textContent = nameOf(id);
+      chips.appendChild(c);
+    });
+  }
+
+  function renderOffset() {
+    var p = S.prefOffsetPersonal;
+    var txt = p === 0 ? 'Your personal offset is 0. Tap after each outing and Layer Up learns how you run.'
+      : 'Your personal offset is ' + dDeg(p) + (p < 0 ? ', so you get dressed a little warmer.' : ', so you get dressed a little lighter.');
+    $('offsetLine').textContent = txt;
+    $('setOffset').textContent = 'Currently ' + (p === 0 ? '0' : dDeg(p)) + '. Each too cold tap moves it 2F warmer, each too warm tap 2F lighter, within 10F either way.';
+  }
+
+  // inputs
+  [['temp', tempIn], ['wind', windIn]].forEach(function (pair) {
+    pair[1].addEventListener('input', function () { readField(pair[0]); save(); render(); });
+  });
+  document.querySelectorAll('.step').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var el = b.dataset.step === 'temp' ? tempIn : windIn;
+      var n = Number(el.value); if (!isFinite(n) || el.value.trim() === '') n = 0;
+      n = Math.round(n) + Number(b.dataset.dir);
+      if (b.dataset.step === 'wind' && n < 0) n = 0;
+      el.value = String(n);
+      readField(b.dataset.step); save(); render();
+    });
+  });
+  document.querySelectorAll('.unit-toggle button').forEach(function (b) {
+    b.addEventListener('click', function () { setUnit(b.dataset.unit); });
+  });
+  function setUnit(u) {
+    if (u === S.unit) return;
+    S.unit = u;
+    fillInputs(); readField('temp'); readField('wind');
+    save(); render();
+  }
+
+  // current conditions (Open-Meteo, no key)
+  var WX_URL = 'https://api.open-meteo.com/v1/forecast';
+  function locStatus(msg, bad) { var el = $('locStatus'); el.textContent = msg; el.classList.toggle('bad', !!bad); }
+  function locBusy(on) { $('locate').disabled = on; $('locateLabel').textContent = on ? 'Getting conditions...' : 'Use my location'; }
+  function fetchConditions(lat, lon) {
+    var url = WX_URL + '?latitude=' + lat.toFixed(2) + '&longitude=' + lon.toFixed(2) +
+      '&current=temperature_2m,wind_speed_10m,weather_code,is_day,cloud_cover&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto';
+    return fetch(url).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(function (j) {
+      var c = j && j.current;
+      if (!c || typeof c.temperature_2m !== 'number' || typeof c.wind_speed_10m !== 'number') throw new Error('data');
+      return c;
+    });
+  }
+  function useLocation(quiet) {
+    if (!navigator.geolocation) { if (!quiet) locStatus('This browser cannot share a location. Enter conditions by hand.', true); return; }
+    if (navigator.onLine === false) { if (!quiet) locStatus('You appear to be offline. Enter conditions by hand.', true); return; }
+    locBusy(true); if (!quiet) locStatus('');
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      fetchConditions(pos.coords.latitude, pos.coords.longitude).then(function (c) {
+        S.inputs.temp = Math.round(c.temperature_2m);
+        S.inputs.wind = Math.max(0, Math.round(c.wind_speed_10m));
+        S.inputs.precip = LAYER.precipFromCode(c.weather_code);
+        if (c.is_day === 0 || c.is_day === 1) S.inputs.time = c.is_day ? 'day' : 'night';
+        S.inputs.sky = LAYER.skyFrom(c.weather_code, c.cloud_cover);
+        save(); fillInputs(); readField('temp'); readField('wind'); syncSegs(); render();
+        var when = typeof c.time === 'string' && c.time.length >= 16 ? ' as of ' + c.time.slice(11, 16) : '';
+        var pName = { none: 'no precipitation', lightrain: 'light rain', rain: 'rain', snow: 'snow', sleet: 'sleet' }[S.inputs.precip];
+        var wTxt = S.unit === 'C' ? Math.round(LAYER.mphToKmh(S.inputs.wind)) + ' km/h' : S.inputs.wind + ' mph';
+        locStatus('Now near you' + when + ': ' + tDeg(S.inputs.temp) + ', wind ' + wTxt + ', ' + pName + ', ' + S.inputs.time + '. Source: Open-Meteo. Adjust anything below.', false);
+      }).catch(function () {
+        locStatus('Could not reach the weather service. Enter conditions by hand.', true);
+      }).then(function () { locBusy(false); });
+    }, function (err) {
+      locBusy(false);
+      if (quiet) return;
+      locStatus(err && err.code === 1 ? 'Location permission was denied. Allow it in your browser settings or enter conditions by hand.' :
+        'Could not find your location. Try again or enter conditions by hand.', true);
+    }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+  }
+  $('locate').addEventListener('click', function () { useLocation(false); });
+
+  // feedback
+  var VERD = { cold: 'Too cold', right: 'Just right', warm: 'Too warm' };
+  document.querySelectorAll('[data-fb]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = b.dataset.fb;
+      var before = S.prefOffsetPersonal;
+      S.prefOffsetPersonal = LAYER.nudge(before, v);
+      S.feedback.push({ ts: Date.now(), verdict: v, dressLike: lastDress });
+      S.feedback = S.feedback.slice(-20);
+      save(); render();
+      var t = 'Logged ' + VERD[v].toLowerCase() + '.';
+      if (S.prefOffsetPersonal !== before) t += ' Next time you will dress for ' + (S.prefOffsetPersonal < before ? 'a colder' : 'a warmer') + ' day.';
+      else if (v !== 'right') t += ' Offset is already at its limit.';
+      else t += ' Offset stays where it is.';
+      $('fbToast').textContent = t;
+    });
+  });
+
+  // settings
+  var back = $('setBack'), lastFocus = null;
+  function openSettings() { lastFocus = document.activeElement; buildCloset(); syncSetUnit(); renderOffset(); $('restoreMsg').textContent = ''; $('resetConfirm').classList.add('hidden'); back.hidden = false; $('setClose').focus(); }
+  function closeSettings() { back.hidden = true; if (lastFocus) lastFocus.focus(); }
+  $('gearBtn').addEventListener('click', openSettings);
+  $('setClose').addEventListener('click', closeSettings);
+  back.addEventListener('click', function (e) { if (e.target === back) closeSettings(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !back.hidden) closeSettings(); });
+
+  function buildCloset() {
+    var box = $('closet'); box.textContent = '';
+    var groups = LAYER.ZONES.map(function (z) {
+      return [LAYER.ZONE_NAMES[z], LAYER.THRESHOLDS[z].map(function (r) { return r[1]; }).filter(function (id) { return id !== 'none'; })];
+    });
+    groups.push(['Add-ons', LAYER.ADDON_IDS.slice()]);
+    groups.forEach(function (g) {
+      var wrap = document.createElement('div'); wrap.className = 'closet-zone';
+      var h = document.createElement('h4'); h.textContent = g[0]; wrap.appendChild(h);
+      g[1].forEach(function (id) {
+        var row = document.createElement('div'); row.className = 'crow';
+        var inp = document.createElement('input');
+        inp.type = 'text'; inp.maxLength = 60; inp.value = nameOf(id);
+        inp.setAttribute('aria-label', 'Name for ' + LAYER.DEFAULT_NAMES[id]);
+        inp.placeholder = LAYER.DEFAULT_NAMES[id];
+        var rs = document.createElement('button'); rs.type = 'button'; rs.className = 'linkbtn'; rs.textContent = 'reset name';
+        function mark() { var c = !!S.closet[id]; inp.classList.toggle('custom', c); rs.disabled = !c; }
+        inp.addEventListener('input', function () {
+          var v = inp.value.trim();
+          if (v && v !== LAYER.DEFAULT_NAMES[id]) S.closet[id] = v.slice(0, 60); else delete S.closet[id];
+          mark(); save(); render();
+        });
+        rs.addEventListener('click', function () { delete S.closet[id]; inp.value = LAYER.DEFAULT_NAMES[id]; mark(); save(); render(); });
+        mark();
+        row.appendChild(inp); row.appendChild(rs); wrap.appendChild(row);
+      });
+      box.appendChild(wrap);
+    });
+  }
+  $('offReset').addEventListener('click', function () { S.prefOffsetPersonal = 0; save(); render(); $('fbToast').textContent = ''; });
+  function syncSetUnit() { document.querySelectorAll('#setUnit button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.u === S.defaultUnit)); }); }
+  document.querySelectorAll('#setUnit button').forEach(function (b) {
+    b.addEventListener('click', function () { S.defaultUnit = b.dataset.u; syncSetUnit(); setUnit(b.dataset.u); save(); });
+  });
+
+  $('backupBtn').addEventListener('click', function () {
+    var blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'layer-up-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.parentNode.removeChild(a); }, 500);
+  });
+  $('restoreIn').addEventListener('change', function () {
+    var f = this.files && this.files[0]; var msg = $('restoreMsg');
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      var data;
+      try { data = JSON.parse(r.result); } catch (e) { data = null; }
+      var bad = !data || typeof data !== 'object' || data.version !== 1;
+      if (!bad && data.closet !== undefined) {
+        if (!data.closet || typeof data.closet !== 'object' || Array.isArray(data.closet)) bad = true;
+        else Object.keys(data.closet).forEach(function (k) { if (typeof data.closet[k] !== 'string') bad = true; });
+      }
+      if (bad) { msg.textContent = 'That file is not a Layer Up backup (needs version 1 and text names).'; msg.className = 'msg bad'; return; }
+      S = sanitize(data); save();
+      fillInputs(); readField('temp'); readField('wind'); syncSegs(); render(); buildCloset(); syncSetUnit();
+      msg.textContent = 'Restored.'; msg.className = 'msg';
+    };
+    r.readAsText(f);
+    this.value = '';
+  });
+  $('resetAll').addEventListener('click', function () { $('resetConfirm').classList.remove('hidden'); $('resetYes').focus(); });
+  $('resetNo').addEventListener('click', function () { $('resetConfirm').classList.add('hidden'); });
+  $('resetYes').addEventListener('click', function () {
+    try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+    S = defaults(); save();
+    fillInputs(); readField('temp'); readField('wind'); syncSegs(); render(); buildCloset(); syncSetUnit();
+    $('fbToast').textContent = '';
+    $('resetConfirm').classList.add('hidden');
+    $('restoreMsg').textContent = 'All data reset.'; $('restoreMsg').className = 'msg';
+  });
+
+  buildSegs(); fillInputs(); readField('temp'); readField('wind'); render();
+  // Refresh from the device location on open when permission was already granted.
+  try {
+    if (navigator.permissions && navigator.permissions.query) {
+      navigator.permissions.query({ name: 'geolocation' }).then(function (st) { if (st && st.state === 'granted') useLocation(true); }, function () {});
+    }
+  } catch (e) { /* permissions API unavailable */ }
+})();
+</script>
+</body>
+</html>
